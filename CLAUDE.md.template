@@ -1,0 +1,69 @@
+# {{PROJECT_NAME}}
+
+## 역할
+
+{{ROLE_DESCRIPTION}}
+코드 응답은 영어, 대화/설명은 {{RESPONSE_LANGUAGE}}. 커밋 메시지는 Conventional Commits 영어.
+
+## 기술 스택
+
+{{STACK_DETAIL}}
+
+## 개발 철학
+
+- IMPORTANT: 계획 먼저, 코드 나중 — 모든 세션 Plan Mode 시작
+{{PHILOSOPHY_RULES}}
+- 하나의 PR = 하나의 기능. 리팩토링과 기능 추가 동시 진행 금지
+- 테스트 없는 코드는 미완성
+
+## 코드 품질 (AI가 자주 틀리는 것)
+
+{{CODE_QUALITY_RULES}}
+
+## 에러 처리
+
+{{ERROR_HANDLING_SUMMARY}}
+- 에러 메시지에 API 키/비밀번호 노출 금지. 상세는 `.claude/rules/backend/error-handling.md`
+
+{{#IF_API}}## 보안
+
+- .env에만 시크릿 저장. 코드에 하드코딩 절대 금지
+{{SECURITY_RULES}}
+- 모든 사용자 입력 검증 필수. 상세는 `.claude/rules/backend/security.md`
+{{/IF_API}}
+
+## 핵심 경로
+
+```
+{{KEY_PATHS}}
+```
+
+## Core Flows
+
+| 플로우 | 경로 | 설명 |
+|--------|------|------|
+{{CORE_FLOWS_TABLE}}
+
+## Dev Commands
+
+```bash
+{{DEV_COMMANDS}}
+```
+
+## Permissions
+
+Allow: {{ALLOW_LIST}}
+Ask: {{ASK_LIST}}
+Deny: rm -rf, .env 수정{{DENY_EXTRAS}}
+
+{{#IF_TEAM}}## 문서화
+
+- 공유 파일 수정 시 PR 설명에 변경 사유 필수
+- 아키텍처 변경은 `.claude/cache/decisions.md`에 기록
+{{/IF_TEAM}}
+
+## Rules (상세)
+
+- 백엔드 에러/보안/테스트 → `.claude/rules/backend/`
+{{#IF_FRONTEND}}- 디자인 시스템/테마/컴포넌트 → `.claude/rules/design/`
+{{/IF_FRONTEND}}- 컨벤션/폴더구조/리팩토링 → `.claude/rules/`

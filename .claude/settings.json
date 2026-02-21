@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "session-start": ".claude/hooks/session-start.sh",
+    "post-edit-reminder": ".claude/hooks/post-edit-reminder.sh",
+    "edit-monitor": ".claude/hooks/edit-monitor.sh"
+  },
+  "permissions": {
+    "allow": [
+      "bun dev",
+      "bun build",
+      "bun lint",
+      "bun remotion:preview",
+      "bun remotion:render",
+      "tsc --noEmit",
+      "bun test"
+    ],
+    "ask": [
+      "git push",
+      "bun install",
+      "bun add"
+    ],
+    "deny": [
+      "rm -rf",
+      ".env"
+    ]
+  }
+}
