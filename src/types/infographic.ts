@@ -41,20 +41,50 @@ export interface ComparisonScene {
   categories: string[];
 }
 
+// PPT 스타일 씬
+export interface PptTitleScene {
+  type: 'pptTitle';
+  title: string;
+  subtitle: string;
+  durationInFrames: number;
+  transition: 'fadeIn' | 'slideUp' | 'scaleIn';
+  tag?: string;
+}
+
+export interface PptContentScene {
+  type: 'pptContent';
+  title: string;
+  subtitle?: string;
+  durationInFrames: number;
+  transition: 'fadeIn' | 'slideUp' | 'scaleIn';
+  groups: {
+    label: string;
+    highlight?: boolean;
+    items: { icon?: string; heading: string; description: string }[];
+  }[];
+}
+
+export type InfographicStyle = 'graph' | 'ppt';
+
 export type Scene =
   | BarChartScene
   | TimelineScene
   | KeyPointsScene
   | StatisticsScene
-  | ComparisonScene;
+  | ComparisonScene
+  | PptTitleScene
+  | PptContentScene;
 
 export interface InfographicData {
   title: string;
   scenes: Scene[];
   totalDurationInFrames: number;
+  colorPalette?: string[];
+  paletteName?: string;
+  style?: InfographicStyle;
 }
 
-const VALID_TYPES = ['barChart', 'timeline', 'keyPoints', 'statistics', 'comparison'] as const;
+const VALID_TYPES = ['barChart', 'timeline', 'keyPoints', 'statistics', 'comparison', 'pptTitle', 'pptContent'] as const;
 const VALID_TRANSITIONS = ['fadeIn', 'slideUp', 'scaleIn'] as const;
 
 function normalizeScene(raw: Record<string, unknown>): Scene | null {
@@ -133,6 +163,34 @@ function normalizeScene(raw: Record<string, unknown>): Scene | null {
         categories: Array.isArray(raw.categories) ? raw.categories.map(String) : [],
       };
 
+    case 'pptTitle':
+      return {
+        ...base,
+        type: 'pptTitle',
+        subtitle: String(raw.subtitle || ''),
+        ...(raw.tag ? { tag: String(raw.tag) } : {}),
+      };
+
+    case 'pptContent':
+      return {
+        ...base,
+        type: 'pptContent',
+        ...(raw.subtitle ? { subtitle: String(raw.subtitle) } : {}),
+        groups: Array.isArray(raw.groups)
+          ? raw.groups.map((g: Record<string, unknown>) => ({
+              label: String(g.label || ''),
+              ...(g.highlight ? { highlight: true } : {}),
+              items: Array.isArray(g.items)
+                ? (g.items as Record<string, unknown>[]).map((i) => ({
+                    heading: String(i.heading || ''),
+                    description: String(i.description || ''),
+                    ...(i.icon ? { icon: String(i.icon) } : {}),
+                  }))
+                : [],
+            }))
+          : [],
+      };
+
     default:
       return null;
   }
@@ -164,5 +222,7 @@ function hasData(scene: Scene): boolean {
     case 'keyPoints': return scene.points.length > 0;
     case 'statistics': return scene.stats.length > 0;
     case 'comparison': return scene.items.length > 0;
+    case 'pptTitle': return scene.title.length > 0;
+    case 'pptContent': return scene.groups.length > 0;
   }
 }

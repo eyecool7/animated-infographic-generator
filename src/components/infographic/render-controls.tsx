@@ -1,4 +1,4 @@
-// 렌더링 컨트롤 컴포넌트 — MP4 렌더링 시작 + 진행률 + 다운로드
+// 렌더링 컨트롤 컴포넌트 — MP4 렌더링 + 진행률 + 다운로드
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -63,55 +63,71 @@ export function RenderControls({ data, onReset }: RenderControlsProps) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="flex gap-3">
-        <button
-          onClick={onReset}
-          aria-label="새 스크립트 입력"
-          className="rounded-md border border-slate-600 px-6 py-3 text-slate-300 transition-colors hover:bg-slate-800"
-        >
-          새로 시작
-        </button>
-
-        {renderState === 'idle' && (
+    <div className="mx-auto max-w-lg">
+      <div className="rounded-xl bg-white/[0.04] border border-white/[0.08] p-6">
+        <div className="flex justify-center gap-3">
+          {/* Reset button */}
           <button
-            onClick={handleRender}
-            aria-label="MP4 영상 렌더링 시작"
-            className="rounded-md bg-green-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-green-700"
+            onClick={onReset}
+            aria-label="새 스크립트 입력"
+            className="flex items-center gap-2 rounded-lg border border-slate-600/50 px-5 py-2.5 text-sm text-slate-300 transition-colors hover:bg-white/[0.05]"
           >
-            MP4 다운로드
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            새로 시작
           </button>
+
+          {/* Render / Download button */}
+          {renderState === 'idle' && (
+            <button
+              onClick={handleRender}
+              aria-label="MP4 영상 렌더링 시작"
+              className="rounded-lg bg-gradient-to-r from-green-600 to-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-green-500/20 transition-all hover:from-green-500 hover:to-emerald-500"
+            >
+              MP4 다운로드
+            </button>
+          )}
+
+          {renderState === 'done' && downloadUrl && (
+            <a
+              href={downloadUrl}
+              download
+              className="animate-[subtle-pulse_2s_ease-in-out_infinite] rounded-lg bg-gradient-to-r from-green-600 to-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-green-500/20"
+            >
+              다운로드
+            </a>
+          )}
+        </div>
+
+        {/* Progress bar */}
+        {renderState === 'rendering' && (
+          <div className="mt-5">
+            <div className="mb-2 flex justify-between text-xs text-slate-400">
+              <span className="flex items-center gap-1.5">
+                <span className="h-3 w-3 animate-spin rounded-full border-2 border-blue-400 border-t-transparent" />
+                렌더링 중...
+              </span>
+              <span className="font-mono">{progress}%</span>
+            </div>
+            <div className="relative h-2 overflow-hidden rounded-full bg-slate-800">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-blue-500 to-violet-500 transition-all duration-500"
+                style={{ width: `${progress}%` }}
+              />
+              {/* Shimmer overlay */}
+              <div className="absolute inset-0 animate-[shimmer_2s_ease-in-out_infinite]">
+                <div className="h-full w-1/3 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+              </div>
+            </div>
+          </div>
         )}
 
-        {renderState === 'done' && downloadUrl && (
-          <a
-            href={downloadUrl}
-            download
-            className="rounded-md bg-green-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-green-700"
-          >
-            다운로드
-          </a>
+        {/* Error */}
+        {renderState === 'error' && (
+          <p className="mt-4 text-center text-sm text-red-400">{errorMessage}</p>
         )}
       </div>
-
-      {renderState === 'rendering' && (
-        <div className="w-full max-w-md">
-          <div className="mb-2 flex justify-between text-sm text-slate-400">
-            <span>렌더링 중...</span>
-            <span>{progress}%</span>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-800">
-            <div
-              className="h-full rounded-full bg-blue-500 transition-all duration-500"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      {renderState === 'error' && (
-        <p className="text-red-400">{errorMessage}</p>
-      )}
     </div>
   );
 }

@@ -1,21 +1,21 @@
-// 바 차트 씬 — 수치 비교를 막대 그래프로 시각화
+// 바 차트 씬 — 스프링 애니메이션 + 그라데이션 바 + 카운트업
 import React from 'react';
-import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { BarChartScene as BarChartSceneType } from '@/types/infographic';
-
-const DEFAULT_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+import {
+  titleEntrance, animateBar, countUp, staggerDelay, sceneFadeOut, type SceneColorSystem,
+} from '../lib/animation-utils';
 
 interface Props {
   scene: BarChartSceneType;
+  colors: SceneColorSystem;
 }
 
-export const BarChartScene: React.FC<Props> = ({ scene }) => {
+export const BarChartScene: React.FC<Props> = ({ scene, colors }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const maxValue = Math.max(...scene.data.map((d) => d.value));
-
-  const titleOpacity = interpolate(frame, [0, 20], [0, 1], {
-    extrapolateRight: 'clamp',
-  });
+  const fadeOut = sceneFadeOut(frame, scene.durationInFrames);
 
   return (
     <AbsoluteFill
@@ -24,68 +24,61 @@ export const BarChartScene: React.FC<Props> = ({ scene }) => {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
+        opacity: fadeOut,
       }}
     >
-      <h2
-        style={{
-          color: '#f8fafc',
-          fontSize: 48,
-          fontWeight: 700,
-          marginBottom: 60,
-          opacity: titleOpacity,
-        }}
-      >
+      <h2 style={{ ...titleEntrance(frame, fps), color: colors.title, fontSize: 48, fontWeight: 700, marginBottom: 60 }}>
         {scene.title}
       </h2>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        {scene.data.map((item, index) => {
-          const barDelay = 15 + index * 10;
-          const barWidth = interpolate(
-            frame,
-            [barDelay, barDelay + 30],
-            [0, (item.value / maxValue) * 100],
-            { extrapolateRight: 'clamp' }
-          );
+      {/* Gridlines */}
+      <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', gap: 24 }}>
+        {[25, 50, 75, 100].map((pct) => (
+          <div
+            key={pct}
+            style={{
+              position: 'absolute',
+              left: 220,
+              top: 0,
+              bottom: 0,
+              width: 1,
+              borderLeft: '1px dashed rgba(148,163,184,0.1)',
+              marginLeft: `${(pct / 100) * 80}%`,
+            }}
+          />
+        ))}
 
-          const color = item.color || DEFAULT_COLORS[index % DEFAULT_COLORS.length];
+        {scene.data.map((item, index) => {
+          const delay = staggerDelay(index, 15, 10);
+          const barWidth = animateBar(frame, fps, (item.value / maxValue) * 100, delay);
+          const displayValue = countUp(frame, item.value, delay, 35);
+          const gradient = colors.gradients[index % colors.gradients.length];
 
           return (
             <div key={index} style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-              <span
-                style={{
-                  color: '#94a3b8',
-                  fontSize: 24,
-                  width: 200,
-                  textAlign: 'right',
-                }}
-              >
-                {item.label}
-              </span>
-              <div
-                style={{
-                  flex: 1,
-                  height: 40,
-                  backgroundColor: '#1e293b',
-                  borderRadius: 8,
-                  overflow: 'hidden',
-                }}
-              >
+              <div style={{ width: 200, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10 }}>
+                <span style={{ color: colors.body, fontSize: 22 }}>{item.label}</span>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', background: gradient, flexShrink: 0 }} />
+              </div>
+
+              <div style={{ flex: 1, height: 44, backgroundColor: colors.surface, borderRadius: 10, overflow: 'hidden' }}>
                 <div
                   style={{
                     width: `${barWidth}%`,
                     height: '100%',
-                    backgroundColor: color,
-                    borderRadius: 8,
+                    background: gradient,
+                    borderRadius: 10,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'flex-end',
-                    paddingRight: 12,
+                    paddingRight: 14,
                   }}
                 >
-                  <span style={{ color: '#fff', fontSize: 18, fontWeight: 600 }}>
-                    {barWidth > 10 ? item.value : ''}
-                  </span>
+                  {barWidth > 12 && (
+                    <span style={{ color: '#fff', fontSize: 18, fontWeight: 700 }}>
+                      {displayValue}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
